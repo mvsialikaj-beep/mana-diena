@@ -1,3 +1,4 @@
+require('../holidays.js');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 class Element{
   constructor(tag){this.tagName=tag;this.children=[];this.events={};this.attributes={};this.dataset={};this.className='';this.open=false;this.style={setProperty(){}};this.classList={toggle:(name,on)=>{const items=new Set(this.className.split(' ').filter(Boolean));if(on)items.add(name);else items.delete(name);this.className=[...items].join(' ')}}}
