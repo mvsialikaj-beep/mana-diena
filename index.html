@@ -680,6 +680,16 @@ html[data-design-namedays] .namedays{color:var(--design-namedays-ink)}
   #sideCalendar>.mobile-calendar-view svg{width:20px;height:20px;pointer-events:none}
 }
 
+
+/* Refined compact date badge beside mobile name days. */
+@media(max-width:850px){
+  html .namedays{align-items:center;gap:8px 12px}
+  html .namedays #namedayDate{flex:none;align-items:center!important;gap:8px;padding:7px 10px!important;border:1px solid color-mix(in srgb,currentColor 18%,transparent)!important;border-radius:11px!important;background:color-mix(in srgb,currentColor 8%,transparent)!important;font-variant-numeric:tabular-nums}
+  html .namedays #namedayDay{font-size:21px!important;font-weight:500!important;line-height:1!important;letter-spacing:-.035em!important}
+  html .namedays #namedayMonth{padding:2px 0 2px 8px!important;border-left:1px solid color-mix(in srgb,currentColor 22%,transparent)!important;font-size:10px!important;font-weight:500!important;line-height:1.4!important;letter-spacing:.045em!important;text-transform:uppercase}
+  html .namedays .namedays-body{flex-basis:140px}
+}
+
 </style><script src="./namedays.js"></script><script src="./holidays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
 /* Sick mode header shortcut */
 .top-controls #sickToggle{align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:10px;flex:0 0 auto}.top-controls #sickToggle svg{width:21px;height:21px;pointer-events:none}html[data-workspace=work] .top-controls #sickToggle{display:inline-flex}.top-controls #sickToggle[aria-pressed=true]{background:#fce8e9!important;color:#9c3341!important;border-color:#cc8792!important;box-shadow:inset 0 0 0 1px #cc8792}
