@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const rootPath = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(rootPath, 'index.html'), 'utf8');
 const source = fs.readFileSync(path.join(rootPath, 'design-settings.js'), 'utf8');
-assert(html.includes('<script src="./design-settings.js?v=20"></script>'));
+assert(html.includes('<script src="./design-settings.js?v=21"></script>'));
 assert(html.includes('html[data-design-priority] .task-section.priority-section'));
 assert(html.includes('html[data-design-tasks] .task:not(.custom-color)'));
 assert(html.includes('html[data-fine-holidaysurface] .side-calendar-grid button.work-holiday'));
@@ -109,6 +109,7 @@ assert.equal(JSON.parse(store.get('mana-ikdiena-design-v1')).frames.taskShadow,'
 root.dataset.theme='dark'; themeChanged();
 assert.equal(details.querySelector('#design-color-page').value,'#142129');
 assert.equal(details.querySelector('#design-fine-holidaySurface').value,'#221133');
+const observance=details.querySelector('#design-fine-observanceSurface');assert(observance);observance.value='#112233';observance.events.input();assert.equal(root.style.values['--fine-observanceSurface'],'#112233');assert.equal(root.style.values['--fine-observance-readable'],'#ffffff');assert.equal(JSON.parse(store.get('mana-ikdiena-design-v1')).fineColors.observanceSurface,'#112233');
 details.querySelector('#designReset').events.click();
 assert(!root.attributes.has('data-design-font'));
 assert(!root.attributes.has('data-design-tasks'));

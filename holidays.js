@@ -35,5 +35,12 @@
     }
     return n;
   }
-  root.LATVIAN_HOLIDAYS={holidayName,isWorkday,nextWorkday,countWorkdays,holidays};
+  const observanceCache=new Map();
+  // Atceres un atzīmējamās dienas: likumi.lv/ta/id/72608 (not additional days off).
+  function observances(year){if(observanceCache.has(year))return observanceCache.get(year);const days=new Map(),add=(month,day,name)=>days.set(String(year)+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0'),name);
+    [[1,20,'1991. gada barikāžu aizstāvju atceres diena'],[1,26,'Latvijas Republikas starptautiskās atzīšanas diena'],[2,27,'Nevalstisko organizāciju diena'],[3,2,'Nacionālo partizānu bruņotās pretošanās atceres diena'],[3,8,'Starptautiskā sieviešu diena'],[3,17,'Nacionālās pretošanās kustības piemiņas diena'],[3,25,'Komunistiskā genocīda upuru piemiņas diena'],[4,27,'Latgales kongresa diena'],[5,8,'Nacisma sagrāves diena un Otrā pasaules kara upuru piemiņas diena'],[5,9,'Eiropas diena'],[5,15,'Starptautiskā ģimenes diena'],[5,17,'Ugunsdzēsēju un glābēju diena'],[6,1,'Starptautiskā bērnu aizsardzības diena'],[6,14,'Komunistiskā genocīda upuru piemiņas diena'],[6,17,'Latvijas Republikas okupācijas diena'],[6,22,'Varoņu piemiņas diena'],[7,4,'Ebreju tautas genocīda upuru piemiņas diena'],[8,11,'Latvijas brīvības cīnītāju piemiņas diena'],[8,21,'Konstitucionālā likuma par Latvijas Republikas valstisko statusu pieņemšanas diena'],[8,23,'Staļinisma un nacisma upuru piemiņas diena'],[9,1,'Zinību diena'],[9,22,'Baltu vienības diena'],[10,1,'Starptautiskā senioru diena'],[10,5,'Skolotāju diena'],[10,15,'Valsts valodas diena'],[11,7,'Robežsargu diena'],[11,11,'Lāčplēša diena'],[11,21,'2013. gada Zolitūdes traģēdijas atceres diena'],[12,5,'Policijas darbinieku diena']].forEach(x=>add(...x));
+    const nth=(month,weekday,n)=>1+(weekday-new Date(Date.UTC(year,month-1,1)).getUTCDay()+7)%7+(n-1)*7;add(6,nth(6,0,3),'Medicīnas darbinieku diena');add(7,nth(7,6,2),'Jūras svētku diena');add(9,nth(9,0,2),'Tēva diena');add(12,nth(12,0,1),'Pret latviešu tautu vērstā totalitārā komunistiskā režīma genocīda upuru piemiņas diena');observanceCache.set(year,days);return days;
+  }
+  function observanceName(day){const year=Number(String(day).slice(0,4));return Number.isInteger(year)?observances(year).get(day)||'':''}
+  root.LATVIAN_HOLIDAYS={holidayName,observanceName,isWorkday,nextWorkday,countWorkdays,holidays,observances};
 })(globalThis);

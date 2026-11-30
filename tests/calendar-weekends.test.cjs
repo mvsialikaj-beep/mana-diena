@@ -41,7 +41,7 @@ assert(dayButton(7).className.includes('today'));
 assert(dayButton(7).className.includes('has-tasks'));
 assert(dayButton(18).className.includes('work-holiday'));
 assert(!dayButton(18).disabled,'Personal holidays remain available for planning');
-assert.equal(sidebar.children.find(x=>x.className==='calendar-legend').textContent,'● Svētku diena');
+assert.equal(sidebar.children.find(x=>x.className==='calendar-legend').textContent,'● Svētku brīvdiena');
 assert(planner.includes("let weekend=isWorkWeekend(d),holiday=workHoliday(value)"),
   'The date picker uses the same workspace weekend rule');
 console.log('Work weekends are muted; personal weekends stay active.');
@@ -50,3 +50,5 @@ const toggle=()=>sidebar.children.find(x=>x.className==='mobile-calendar-view'),
 
 assert.equal(sidebar.children.find(x=>x.className==='calendar-workdays').children[1].textContent,'20','November 2026 has 20 workdays excluding Nov 18');
 sidebar.children.find(x=>x.className==='side-calendar-head').children[0].onclick();assert.equal(sidebar.children.find(x=>x.className==='calendar-workdays').children[1].textContent,'22','Changing the visible month recalculates October workdays');
+
+sidebar.children.find(x=>x.className==='side-calendar-head').children[2].onclick();assert(dayButton(11).className.includes('calendar-observance'));assert(!dayButton(11).className.includes('work-holiday'));assert(dayButton(11).title.includes('Lāčplēša'));assert(!dayButton(18).className.includes('calendar-observance'));assert(dayButton(18).className.includes('work-holiday'));

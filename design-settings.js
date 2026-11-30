@@ -48,9 +48,12 @@
       ['categoryDot','Kategorijas punkts','#8d99a2','#a9c1cb']
     ]],
     ['Kalendāra dienas', [
-      ['holidaySurface','Svētku dienas fons','#fceeee','#623b43'],
-      ['holidayInk','Svētku dienas datums','#b34c55','#ffdee1'],
-      ['holidayOutline','Svētku dienas rāmis','#c85b65','#d58c94'],
+      ['holidaySurface','Svētku brīvdienu fons','#fceeee','#623b43'],
+      ['holidayInk','Svētku brīvdienu datums','#b34c55','#ffdee1'],
+      ['holidayOutline','Svētku brīvdienu rāmis','#c85b65','#d58c94'],
+      ['observanceSurface','Atzīmējamo dienu fons','#e5effa','#29475f'],
+      ['observanceInk','Atzīmējamo dienu datums','#275884','#e4f1ff'],
+      ['observanceOutline','Atzīmējamo dienu rāmis','#8bb4d9','#7aa8ce'],
       ['weekendInk','Brīvdienas datums','#9daab0','#81949d'],
       ['todayOutline','Šodienas rāmis','#97bcc5','#9ac7d4'],
       ['selectedSurface','Izvēlētās dienas fons','#dceef2','#3b5661'],
@@ -536,7 +539,7 @@
       if(color && key.endsWith('Surface')) root.style.setProperty('--fine-'+key+'-ink',inkFor(color));
       else root.style.removeProperty('--fine-'+key+'-ink');
     }
-    for(const [kind,surface,ink] of [['task','taskSurface','taskInk'],['category','categorySurface','categoryInk'],['holiday','holidaySurface','holidayInk']]){
+    for(const [kind,surface,ink] of [['task','taskSurface','taskInk'],['category','categorySurface','categoryInk'],['holiday','holidaySurface','holidayInk'],['observance','observanceSurface','observanceInk']]){
       const value=settings.fineColors[ink]||(settings.fineColors[surface]?inkFor(settings.fineColors[surface]):'');
       root.toggleAttribute('data-fine-'+kind+'-readable',!!value);
       if(value)root.style.setProperty('--fine-'+kind+'-readable',value);
