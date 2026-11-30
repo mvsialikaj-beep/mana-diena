@@ -691,16 +691,17 @@ html[data-design-namedays] .namedays{color:var(--design-namedays-ink)}
 }
 
 
-/* Desktop name days: compact date tile with a clear typographic hierarchy. */
+/* Desktop name days: open date header and a separate, readable names section. */
 @media(min-width:851px){
-  html .namedays{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:16px;container-type:normal}
-  html .namedays #namedayDate{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-column:1;grid-row:1;align-items:center;justify-items:center;align-content:center;gap:3px;width:80px;min-height:88px;padding:10px 6px;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:16px;box-shadow:inset 0 1px 0 #ffffff16;font-variant-numeric:tabular-nums}
-  html .namedays #namedayDate #namedayWeekday{grid-column:1;grid-row:1;width:auto;margin:0;padding:0;border:0;align-self:auto;text-align:center;font-size:11px;font-weight:400;line-height:1.4;letter-spacing:0;color:inherit;opacity:.8}
-  html .namedays #namedayDate #namedayDay{grid-column:1;grid-row:2;font-size:32px;font-weight:500;line-height:1.1;letter-spacing:-.045em;color:inherit;text-align:center}
-  html .namedays #namedayDate #namedayMonth{grid-column:1;grid-row:3;width:auto;margin:0;padding:0;border:0;text-align:center;font-size:12px;font-weight:400;line-height:1.4;letter-spacing:0;color:inherit}
-  html .namedays .namedays-body{grid-column:2;grid-row:1;min-width:0}
-  html .namedays .namedays-head h4{margin:0;font-size:12px;font-weight:400;line-height:1.5;opacity:.8}
-  html .namedays #namedayNames{margin:6px 0 0;font-size:16px;font-weight:400;line-height:1.6}
+  html .namedays{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:14px;container-type:normal}
+  html .namedays #namedayDate{display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto auto;grid-column:1;grid-row:1;align-items:center;justify-items:start;align-content:center;gap:0 12px;width:100%;min-height:60px;margin:0;padding:0;background:transparent;color:inherit;border:0;border-radius:0;box-shadow:none;font-variant-numeric:tabular-nums}
+  html .namedays #namedayDate #namedayDay{grid-column:1;grid-row:1/span 2;font-size:42px;font-weight:500;line-height:1.1;letter-spacing:-.045em;color:inherit;text-align:left}
+  html .namedays #namedayDate #namedayDay::after{content:'.'}
+  html .namedays #namedayDate #namedayMonth{grid-column:2;grid-row:1;align-self:end;width:auto;margin:0;padding:0;border:0;text-align:left;font-size:18px;font-weight:400;line-height:1.4;letter-spacing:0;color:inherit}
+  html .namedays #namedayDate #namedayWeekday{grid-column:2;grid-row:2;align-self:start;width:auto;margin:1px 0 0;padding:0;border:0;text-align:left;font-size:14px;font-weight:400;line-height:1.5;letter-spacing:0;color:inherit;opacity:.8}
+  html .namedays .namedays-body{grid-column:1;grid-row:2;min-width:0;width:100%;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+  html .namedays .namedays-head h4{margin:0;font-size:13px;font-weight:400;line-height:1.5;opacity:.8}
+  html .namedays #namedayNames{margin:4px 0 0;font-size:17px;font-weight:400;line-height:1.55}
 }
 
 
