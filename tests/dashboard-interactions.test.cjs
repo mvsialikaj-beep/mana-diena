@@ -94,6 +94,7 @@ assert.equal(namesTile.style.left,calendarTile.style.left);
 assert.equal(parseFloat(namesTile.style.top),parseFloat(calendarTile.style.top)+calendarTile.offsetHeight+12);
 saved=JSON.parse(store.get('mana-ikdiena-dashboard-v1'));
 assert.equal(saved.items.find(x=>x.id==='namedays').column,Number(calendarTile.dataset.layoutColumn));
+const tasksAuto=board.children.find(x=>x.dataset.block==='tasks'),tasksResize=tasksAuto.querySelector('.dashboard-resize');tasksResize.onpointerdown({button:0,currentTarget:tasksResize,clientX:0,clientY:0,pointerId:5,preventDefault(){}});events.pointermove({clientX:160,clientY:200});events.pointerup({type:'pointerup',pointerId:5});assert.equal(tasksAuto.style.height,'','Changing task block size keeps its natural content height');assert.equal(JSON.parse(store.get('mana-ikdiena-dashboard-v1')).items.find(x=>x.id==='tasks').height,0);
 media.matches=false;media.change();assert.equal(layout.hidden,false);assert.equal(main.parentElement,mainColumn);assert.equal(board.children.length,1);
 assert.equal(board.children[0].querySelector('.dashboard-note-text').value,'Doma pēc atiestatīšanas');
 const catalog=doc.getElementById('widgetCatalog');assert(catalog);

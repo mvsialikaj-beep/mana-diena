@@ -18,7 +18,7 @@
       seen.add(item.id);
       items.push({id:item.id, title:builtin ? builtin[1] : String(item.title || 'Piezīmes').slice(0,80),
         text:builtin ? '' : String(item.text || '').slice(0,20000), hidden:!!item.hidden,
-        span:clamp(item.span,1,4,item.id === 'tasks' ? 2 : 1), height:clamp(Number(item.height)>0&&value.heightVersion!==2?Math.max(0,Number(item.height)-editorHeight):item.height,0,1800,0),
+        span:clamp(item.span,1,4,item.id === 'tasks' ? 2 : 1), height:item.id==='tasks'?0:clamp(Number(item.height)>0&&value.heightVersion!==2?Math.max(0,Number(item.height)-editorHeight):item.height,0,1800,0),
         column:Number.isInteger(item.column) ? clamp(item.column,0,3,0) : null,
         ...(!builtin?{widgetType,widgetData:widgetTools?.normalize?widgetTools.normalize(widgetType,item.widgetData):item.widgetData||{}}:{})});
     }
@@ -178,7 +178,7 @@
     const hide=document.createElement('button');hide.type='button';hide.textContent='×';hide.setAttribute('aria-label','Paslēpt: '+item.title);
     hide.onclick=()=>{item.hidden=true;save();render()};bar.append(handle,title,hide);
     const body=document.createElement('div');body.className='dashboard-content';
-    const resize=document.createElement('button');resize.type='button';resize.className='dashboard-resize';resize.textContent='◢';resize.setAttribute('aria-label','Mainīt izmēru: '+item.title);resize.title='Velc, lai mainītu izmēru. Bulttaustiņi maina platumu un augstumu. Divreiz nospied, lai atjaunotu automātisku augstumu.';
+    const resize=document.createElement('button');resize.type='button';resize.className='dashboard-resize';resize.textContent=item.id==='tasks'?'↔':'◢';resize.setAttribute('aria-label',(item.id==='tasks'?'Mainīt platumu: ':'Mainīt izmēru: ')+item.title);resize.title=item.id==='tasks'?'Velc, lai mainītu platumu. Augstums automātiski pielāgojas uzdevumiem.':'Velc, lai mainītu izmēru. Bulttaustiņi maina platumu un augstumu. Divreiz nospied, lai atjaunotu automātisku augstumu.';
     const size=document.createElement('span');size.className='dashboard-size';
     tile.append(bar,body,size,resize);
     if (origins.has(item.id)) body.append(origins.get(item.id).element);
@@ -193,12 +193,13 @@
     if (item.id==='notes') { const newNote=document.createElement('button');newNote.type='button';newNote.textContent='+ Piezīme';newNote.onclick=()=>document.getElementById('noteOpen').click();body.append(newNote); }
     handle.onpointerdown=e=>start(e,tile,'move');resize.onpointerdown=e=>start(e,tile,'resize');
     handle.onkeydown=e=>{if(!editing||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const visible=state.items.filter(x=>!x.hidden);const index=visible.indexOf(item),next=visible[index+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1)];if(next){item.column=Number(widgets.get(next.id)?.dataset.layoutColumn)||0;state.items=move(state.items,item.id,next.id,['ArrowDown','ArrowRight'].includes(e.key));save();render();handle.focus()}};
-    resize.onkeydown=e=>{if(!editing)return;const steps={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-40],ArrowDown:[0,40]};if(!steps[e.key])return;e.preventDefault();const [x,y]=steps[e.key];item.span=clamp(item.span+x,1,state.columns,1);if(y)item.height=clamp((item.height||tile.offsetHeight-editorHeight)+y,140,1800,0);save();sizeTile(tile,item)};
+    resize.onkeydown=e=>{if(!editing)return;const steps={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-40],ArrowDown:[0,40]};if(!steps[e.key])return;e.preventDefault();const [x,y]=steps[e.key];item.span=clamp(item.span+x,1,state.columns,1);if(y&&item.id!=='tasks')item.height=clamp((item.height||tile.offsetHeight-editorHeight)+y,140,1800,0);save();sizeTile(tile,item)};
     resize.ondblclick=()=>{item.height=0;save();sizeTile(tile,item)};
     widgets.set(item.id,tile);observer?.observe(tile);return tile;
   }
   function sizeTile(tile,item) {
     const active=desktop.matches;
+    if(item.id==='tasks')item.height=0;
     tile.style.gridColumn=active?'span '+Math.min(item.span,state.columns):'auto';
     tile.style.height=active&&item.height?(item.height+(editing?editorHeight:0))+'px':'';
     tile.querySelector('.dashboard-size').textContent=Math.min(item.span,state.columns)+' / '+state.columns+' kol. · '+(item.height?item.height+' px':'auto');
@@ -209,6 +210,7 @@
     for(const item of state.items){
       const row=document.createElement('div');row.className='dashboard-block-row';const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=!item.hidden;label.append(check,document.createTextNode(' '+item.title));
       check.onchange=()=>{item.hidden=!check.checked;save();render()};row.append(label);
+      const autoHeight=document.createElement('button');autoHeight.type='button';autoHeight.textContent='Automātisks augstums';autoHeight.disabled=!item.height;autoHeight.setAttribute('aria-label','Automātisks augstums: '+item.title);autoHeight.onclick=()=>{item.height=0;save();render()};row.append(autoHeight);
       if(!origins.has(item.id)){const remove=document.createElement('button');remove.type='button';remove.textContent='Dzēst';remove.onclick=()=>{if(!confirm('Dzēst bloku “'+item.title+'” un tā saturu?'))return;state.items=state.items.filter(x=>x.id!==item.id);widgetTools?.unmount?.(item.id);if(widgets.has(item.id))observer?.unobserve(widgets.get(item.id));widgets.get(item.id)?.remove();widgets.delete(item.id);save();render()};row.append(remove)}
       list.append(row);
     }
@@ -244,7 +246,7 @@
     if(gesture.mode==='resize'||gesture.mode==='width'){
       const unit=(board.clientWidth-12*(state.columns-1))/state.columns+12;
       item.span=clamp(gesture.span+Math.round((event.clientX-gesture.x)/unit),1,state.columns,1);
-      if(gesture.mode==='resize')item.height=clamp(gesture.height+event.clientY-gesture.y,140,1800,0);sizeTile(tile,item);return;
+      if(gesture.mode==='resize'&&item.id!=='tasks')item.height=clamp(gesture.height+event.clientY-gesture.y,140,1800,0);sizeTile(tile,item);return;
     }
     for(const card of board.children){card.classList.remove('dashboard-drop-before','dashboard-drop-after')}
     let target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.dashboard-widget');

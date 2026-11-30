@@ -25,7 +25,7 @@ assert.equal(typed.items.find(x=>x.id==='widget-calc').widgetData.expression,'25
 assert.deepEqual(normalize(JSON.parse(JSON.stringify(typed))).items,typed.items,'Widget type and configuration survive reload');
 const legacy=normalize({items:[{id:'calendar',height:560},{id:'tasks',height:560}]});
 assert.equal(legacy.items.find(x=>x.id==='calendar').height,0,'Restore a tight automatic calendar height for existing layouts');
-assert.equal(legacy.items.find(x=>x.id==='tasks').height,488,'Remove saved editor toolbar/footer from other legacy heights');
+assert.equal(legacy.items.find(x=>x.id==='tasks').height,0,'Tasks recover automatic content height from legacy fixed sizes');
 legacy.items.find(x=>x.id==='calendar').height=500;
 assert.equal(normalize(JSON.parse(JSON.stringify(legacy))).items.find(x=>x.id==='calendar').height,500,'Preserve deliberate calendar height changes after migration');
 const tracks=columnGeometry(4,1200,[1,1,1,1]);
@@ -53,3 +53,5 @@ for(const columns of [1,2,3,4]){
   }
 }
 console.log('Dashboard layout validation, note preservation, ordering and persistence verified.');
+
+assert.equal(normalize({heightVersion:2,items:[{id:'tasks',height:700}]}).items.find(x=>x.id==='tasks').height,0,'Modern fixed task heights also recover automatically');
