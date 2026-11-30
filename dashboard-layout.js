@@ -165,7 +165,8 @@
     function openCatalog(){const settings=document.getElementById('settingsDialog');if(settings.open)settings.close();catalog.showModal()}
     for(const parent of [controls,toolbar]){const shortcut=document.createElement('button');shortcut.type='button';shortcut.className='widget-catalog-open';shortcut.textContent='+ Logrīks';shortcut.setAttribute('aria-haspopup','dialog');shortcut.setAttribute('aria-controls','widgetCatalog');shortcut.onclick=openCatalog;if(parent===toolbar)finish.before(shortcut);else add.after(shortcut)}
   }
-  function save() { try { localStorage.setItem(key,JSON.stringify(state)); } catch { notice.textContent='Neizdevās saglabāt izkārtojumu. Pārbaudi pārlūka brīvo vietu.'; } }
+  window.PLANNER_HISTORY?.mount(controls);window.PLANNER_HISTORY?.mount(toolbar);
+  function save() { try { const before=localStorage.getItem(key),after=JSON.stringify(state);localStorage.setItem(key,after);window.PLANNER_HISTORY?.record(key,before,after,'Bloku izkārtojums'); } catch { notice.textContent='Neizdevās saglabāt izkārtojumu. Pārbaudi pārlūka brīvo vietu.'; } }
   function itemById(id) { return state.items.find(item => item.id === id); }
   function restoreSources() { for (const {element,marker} of origins.values()) { marker.before(element); element.hidden=false; } }
   function widget(item) {
@@ -283,5 +284,6 @@
   add.onclick=()=>addWidget('note');
   reset.onclick=()=>{state.enabled=false;state.columns=4;state.columnWidths=[1,1,1,1];for(const item of state.items){item.hidden=false;item.column=null;item.span=item.id==='tasks'?2:1;item.height=0}state.items=[...defaults.map(([id])=>itemById(id)),...state.items.filter(item=>!defaults.some(([id])=>id===item.id))];editing=false;save();render()};
   desktop.addEventListener('change',()=>{editing=false;render()});
+  window.PLANNER_HISTORY?.register(key,raw=>{const keepEditing=editing;restoreSources();for(const [id,tile]of widgets){widgetTools?.unmount?.(id);observer?.unobserve(tile);tile.remove()}widgets.clear();state=normalize(JSON.parse(raw||'{}'));editing=keepEditing&&state.enabled;render()});
   render();
 })();

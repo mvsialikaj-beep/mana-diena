@@ -142,6 +142,7 @@
   const typographyTitle = document.createElement('summary');
   typographyTitle.textContent = 'Fonts un izkārtojums';
   typography.append(typographyTitle);
+  if(typeof window!=='undefined')window.PLANNER_HISTORY?.mount(content);
   content.append(typography);
   let controls = typography;
   const addHeading = title => {
@@ -556,7 +557,7 @@
     refreshGradientPreviews.forEach(refresh=>refresh());
   }
   function persist() {
-    try { localStorage.setItem(storageKey, JSON.stringify({...settings, gradients})); } catch {}
+    try { const before=localStorage.getItem(storageKey),after=JSON.stringify({...settings, gradients});localStorage.setItem(storageKey,after);if(typeof window!=='undefined')window.PLANNER_HISTORY?.record(storageKey,before,after,'Dizains'); } catch {}
     if(typeof window!=='undefined') window.dispatchEvent(new Event('planner-appearance-change'));
   }
   const themeObserver = new MutationObserver(() => {
@@ -572,5 +573,6 @@
     details.remove();
     initPlannerDesign();
   };
+  if(typeof window!=='undefined')window.PLANNER_HISTORY?.register(storageKey,()=>{const floating=details.classList.contains('design-floating'),wasOpen=details.open,scroll=details.scrollTop;window.reloadPlannerDesign();const restored=document.getElementById('designSettings');if(floating)document.getElementById('fontOpen').click();else if(restored)restored.open=wasOpen;if(restored)restored.scrollTop=scroll;window.dispatchEvent(new Event('planner-appearance-change'))});
   apply();
 })();
