@@ -690,6 +690,19 @@ html[data-design-namedays] .namedays{color:var(--design-namedays-ink)}
   html .namedays .namedays-body{flex-basis:140px}
 }
 
+
+/* Desktop name days: compact date tile with a clear typographic hierarchy. */
+@media(min-width:851px){
+  html .namedays{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:16px;container-type:normal}
+  html .namedays #namedayDate{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-column:1;grid-row:1;align-items:center;justify-items:center;align-content:center;gap:3px;width:80px;min-height:88px;padding:10px 6px;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:16px;box-shadow:inset 0 1px 0 #ffffff16;font-variant-numeric:tabular-nums}
+  html .namedays #namedayDate #namedayWeekday{grid-column:1;grid-row:1;width:auto;margin:0;padding:0;border:0;align-self:auto;text-align:center;font-size:11px;font-weight:400;line-height:1.4;letter-spacing:0;color:inherit;opacity:.8}
+  html .namedays #namedayDate #namedayDay{grid-column:1;grid-row:2;font-size:32px;font-weight:500;line-height:1.1;letter-spacing:-.045em;color:inherit;text-align:center}
+  html .namedays #namedayDate #namedayMonth{grid-column:1;grid-row:3;width:auto;margin:0;padding:0;border:0;text-align:center;font-size:12px;font-weight:400;line-height:1.4;letter-spacing:0;color:inherit}
+  html .namedays .namedays-body{grid-column:2;grid-row:1;min-width:0}
+  html .namedays .namedays-head h4{margin:0;font-size:12px;font-weight:400;line-height:1.5;opacity:.8}
+  html .namedays #namedayNames{margin:6px 0 0;font-size:16px;font-weight:400;line-height:1.6}
+}
+
 </style><script src="./namedays.js"></script><script src="./holidays.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
 /* Sick mode header shortcut */
 .top-controls #sickToggle{align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:10px;flex:0 0 auto}.top-controls #sickToggle svg{width:21px;height:21px;pointer-events:none}html[data-workspace=work] .top-controls #sickToggle{display:inline-flex}.top-controls #sickToggle[aria-pressed=true]{background:#fce8e9!important;color:#9c3341!important;border-color:#cc8792!important;box-shadow:inset 0 0 0 1px #cc8792}
