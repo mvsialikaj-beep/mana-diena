@@ -103,6 +103,8 @@
     saved.gradients={...saved.gradients,scheduledSurface:saved.gradients.scheduled};
   }
   const settings = {
+    season: ['off','auto','spring','summer','autumn','winter'].includes(saved.season)?saved.season:'off',
+    seasonStrength: saved.seasonStrength==='expressive'?'expressive':'soft',
     font: Object.hasOwn(fonts, saved.font) ? saved.font : 'default',
     size: Number.isInteger(saved.size) && saved.size >= 14 && saved.size <= 22 ? saved.size : 16,
     density: ['normal', 'compact', 'roomy'].includes(saved.density) ? saved.density : 'normal',
@@ -197,6 +199,10 @@
     controls.append(wrapper);
   };
 
+  const seasonGroup=document.createElement('details');seasonGroup.className='design-subgroup season-settings';const seasonTitle=document.createElement('summary');seasonTitle.textContent='Gadalaika tematika';seasonGroup.append(seasonTitle);content.append(seasonGroup);controls=seasonGroup;
+  addSelect('Tematika','season',[['off','Bez tematikas'],['auto','Automātiski pēc gadalaika'],['spring','Pavasaris'],['summer','Vasara'],['autumn','Rudens'],['winter','Ziema']]);
+  addSelect('Akcentu izteiksmīgums','seasonStrength',[['soft','Maigi akcenti'],['expressive','Izteiktāki akcenti']]);
+  const seasonDescription=document.createElement('p');seasonDescription.className='season-description';seasonDescription.textContent='Sezonāli akcenti fonā, pulksteņa blokā un pie dienas impulsa. Priekšskatījums redzams uzreiz.';seasonGroup.append(seasonDescription);controls=typography;
   addHeading('Teksts un izkārtojums');
   addSelect('Fonts', 'font', [
     ['default', 'Noklusētais'], ['system', 'Sistēmas fonts'], ['arial', 'Arial'],
@@ -471,6 +477,7 @@
   resetAll.id = 'designReset';
   resetAll.textContent = 'Atjaunot sākotnējo dizainu';
   resetAll.addEventListener('click', () => {
+    settings.season='off';settings.seasonStrength='soft';content.querySelector('#design-season').value='off';content.querySelector('#design-seasonStrength').value='soft';
     settings.font = 'default'; settings.size = 16;
     settings.tracking='normal';content.querySelector('#design-tracking').value='normal';
     settings.lineHeight='normal';content.querySelector('#design-lineHeight').value='normal';
@@ -505,6 +512,7 @@
     return luminance > .179 ? '#17242b' : '#ffffff';
   }
   function apply() {
+    if(typeof window!=='undefined')window.PLANNER_SEASONS?.apply(settings.season,settings.seasonStrength);
     root.toggleAttribute('data-design-font', settings.font !== 'default');
     root.style.setProperty('--design-font', fonts[settings.font] || 'Arial, Helvetica, sans-serif');
     root.toggleAttribute('data-design-size', settings.size !== 16);
