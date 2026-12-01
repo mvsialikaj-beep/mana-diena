@@ -11,6 +11,7 @@
   const panelHome=document.createComment('mobile-task-form-home'),glanceHome=document.createComment('mobile-clock-home');panel.before(panelHome);glance.before(glanceHome);
   const month=document.getElementById('sideCalendar'),namedays=document.querySelector('.namedays');
   const monthHome=document.createComment('mobile-month-home'),namedaysHome=document.createComment('mobile-namedays-home'),originalSide=document.querySelector('.layout>.side:not(.progress-column)');if(month)month.before(monthHome);if(namedays){if(originalSide)originalSide.append(namedaysHome);else namedays.before(namedaysHome)}
+  originalSide?.classList?.toggle('mobile-clock-source',true);
   const clockCard=document.createElement('section');clockCard.id='personalClockCard';clockCard.className='mobile-personal-block mobile-personal-clock';clockCard.setAttribute('aria-label','Laiks un laikapstākļi');clockCard.hidden=true;
   const calendarCard=document.createElement('section');calendarCard.id='personalCalendarCard';calendarCard.className='calendar-widget mobile-personal-block';calendarCard.setAttribute('aria-label','Ikdienas mēneša kalendārs');calendarCard.hidden=true;main.before(clockCard);main.before(calendarCard);
   const preferenceKey='mana-ikdiena-personal-mobile-v1',preferences={clock:true,calendar:true,tasks:true,namedays:true};
@@ -31,9 +32,9 @@
     clockCard.hidden=!personal||!preferences.clock;calendarCard.hidden=!personal||!preferences.calendar;
     main.classList?.toggle('personal-mobile-hidden',personal&&!preferences.tasks);namedays?.classList?.toggle('personal-mobile-hidden',personal&&!preferences.namedays);
     if(personal){main.before(clockCard);main.before(calendarCard);clockCard.append(glance);if(month)calendarCard.append(month);if(namedays){if(preferences.calendar)calendarCard.append(namedays);else calendarCard.after(namedays)}}
-    else{if(month)monthHome.after(month);if(namedays&&[main.parentElement,calendarCard,main].includes(namedays.parentElement))namedaysHome.after(namedays)}
+    else{if(month)monthHome.after(month);if(namedays&&[main.parentElement,calendarCard,main,glance].includes(namedays.parentElement))namedaysHome.after(namedays)}
     if(personal||!mobile.matches){if(dateBar)dateBarHome.after(dateBar);if(workClockStack){clockTimeHome.after(clockTime);workClockStack.hidden=true}}
-    if(mobile.matches){if(today&&dateWrap)dateWrap.append(today);if(!personal){main.prepend(glance);if(workClockStack){workClockStack.hidden=false;workClockStack.append(dateBar);workClockStack.append(clockTime)}else if(dateBar)main.prepend(dateBar);if(namedays)glance.after(namedays)}dialog.append(panel);if(panel.open)openTask()}
+    if(mobile.matches){if(today&&dateWrap)dateWrap.append(today);if(!personal){main.prepend(glance);if(workClockStack){workClockStack.hidden=false;workClockStack.append(dateBar);workClockStack.append(clockTime)}else if(dateBar)main.prepend(dateBar);if(namedays)glance.append(namedays)}dialog.append(panel);if(panel.open)openTask()}
     else{if(today)todayHome.after(today);if(dialog.open)dialog.close();glanceHome.after(glance);panelHome.after(panel)}
     paintWorkDate();
   }
