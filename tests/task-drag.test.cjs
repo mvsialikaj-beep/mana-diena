@@ -19,7 +19,7 @@ function classList() {
     remove: (...names) => names.forEach(name => values.delete(name)),
     contains: name => values.has(name) };
 }
-function scenario(pointerType, from, toY, expected, field = 'sortOrder') {
+function scenario(pointerType, from, toY, expected, field = 'sortOrder', enabled = true) {
   const tasks = ['a', 'b', 'c'].map((id, sortOrder) => ({ id, sortOrder }));
   let saves = 0;
   const rows = tasks.map((task, i) => ({ id: task.id, classList: classList(), style: {},
@@ -31,22 +31,28 @@ function scenario(pointerType, from, toY, expected, field = 'sortOrder') {
   const source = planner.slice(start, end);
   const api = new Function('tasks', 'save', 'document', 'window', 'requestAnimationFrame',
     'cancelAnimationFrame', 'innerHeight', source + 'return {attachTaskDrag,reorderTaskItems}')(
-      tasks, () => saves++, { body: { classList: classList() } }, { scrollBy() {} },
+      tasks, () => saves++, { body: { classList: classList() } }, { scrollBy() {}, PLANNER_TOUCH_REORDER:{active:()=>enabled} },
       () => 1, () => {}, 900);
   api.attachTaskDrag(handle, rows[from], group, tasks, from, field);
+  let prevented=false;
   handle.onpointerdown({ button: 0, pointerType, pointerId: 7,
-    clientY: 105 + from * 60, preventDefault() {} });
+    clientY: 105 + from * 60, preventDefault() {prevented=true} });
   handle.onpointermove({ pointerType, pointerId: 7, clientY: toY });
   handle.onpointerup({ pointerType, pointerId: 7 });
   assert.deepEqual(tasks.sort((a, b) => a[field] - b[field]).map(task => task.id), expected);
-  assert.equal(saves, 1);
+  const allowed=pointerType==='mouse'||enabled;
+  assert.equal(saves, allowed?1:0);
+  assert.equal(prevented,allowed,'A normal touch swipe must not be prevented or captured');
   assert.equal(handle.captured, false);
-  assert.equal(rows[from].style.transform, '');
+  assert.equal(rows[from].style.transform||'', '');
 }
 
 scenario('mouse', 0, 280, ['b', 'c', 'a']);
 scenario('touch', 2, 110, ['c', 'a', 'b']);
 scenario('touch', 0, 280, ['b', 'c', 'a'], 'timedOrder');
+scenario('touch',0,280,['a','b','c'],'sortOrder',false);
+scenario('pen',2,110,['a','b','c'],'sortOrder',false);
+scenario('mouse',0,280,['b','c','a'],'sortOrder',false);
 {
   const tasks = [{ id: 'a', category: 'A', sortOrder: 0 },
     { id: 'b', category: 'B', sortOrder: 0 }];
@@ -60,12 +66,18 @@ scenario('touch', 0, 280, ['b', 'c', 'a'], 'timedOrder');
     setPointerCapture() { this.captured = true },
     hasPointerCapture() { return this.captured },
     releasePointerCapture() { this.captured = false } };
+  let enabled=false;
   const api = new Function('tasks', 'save', 'document', 'window', 'requestAnimationFrame',
     'cancelAnimationFrame', 'innerHeight', planner.slice(start, end) +
     'return {attachTaskDrag}')(
       tasks, () => saves++, { body: { classList: classList() } },
-      { scrollBy() {} }, () => 1, () => {}, 900);
+      { scrollBy() {}, PLANNER_TOUCH_REORDER:{active:()=>enabled} }, () => 1, () => {}, 900);
   api.attachTaskDrag(handle, rows[0], groupA, [tasks[0]], 0, 'sortOrder', () => rows);
+  handle.onpointerdown({button:0,pointerType:'touch',pointerId:8,clientY:105,preventDefault(){throw Error('Scrolling must stay native')}});
+  handle.onpointermove({pointerType:'touch',pointerId:8,clientY:280});
+  handle.onpointerup({pointerType:'touch',pointerId:8});
+  assert.equal(tasks[0].category,'A','Scrolling across another category must not move a task');assert.equal(saves,0);assert.equal(handle.captured,false);
+  enabled=true;
   handle.onpointerdown({ button: 0, pointerType: 'touch', pointerId: 8,
     clientY: 105, preventDefault() {} });
   handle.onpointermove({ pointerType: 'touch', pointerId: 8, clientY: 280 });
